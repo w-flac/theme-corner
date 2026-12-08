@@ -126,10 +126,10 @@
                 </div>
                 <div class="flex min-w-0 flex-1 flex-col justify-between text-xs text-gray-500 dark:text-white/60">
                   <div>
-                    <div class="flex items-center justify-between gap-2 text-sm text-gray-800 dark:text-white">
-                      <span class="truncate font-medium" th:text="${link.spec.displayName}"></span>
+                    <div class="flex items-center justify-between gap-2 text-base text-gray-800 dark:text-white">
+                      <h3 class="truncate font-medium" th:text="${link.spec.displayName}"></h3>
                       <span
-                        class="shrink-0 rounded-full border border-gray-200/60 px-2 py-0.5 text-xs text-gray-400 dark:border-white/10 dark:text-white/40"
+                        class="shrink-0 rounded-full border border-gray-200/60 px-2 py-0.5 text-sm text-gray-400 dark:border-white/10 dark:text-white/40"
                         th:text="${group.spec.displayName}"
                       ></span>
                     </div>
@@ -159,14 +159,14 @@
             </div>
             <div class="flex min-w-0 flex-1 flex-col justify-between text-xs text-gray-500 dark:text-white/60">
               <div>
-                <div class="flex items-center justify-between gap-2 text-sm text-gray-800 dark:text-white">
-                  <span class="truncate font-medium" th:text="${item.customLink_title}"></span>
+                <div class="flex items-center justify-between gap-2 text-base text-gray-800 dark:text-white">
+                  <h3 class="truncate font-medium" th:text="${item.customLink_title}"></h3>
                   <span
                     class="shrink-0 rounded-full border border-gray-200/60 px-2 py-0.5 text-xs text-gray-400 dark:border-white/10 dark:text-white/40"
                     th:text="${item.customLink_tag}"
                   ></span>
                 </div>
-                <p class="mt-1.5 line-clamp-1 leading-6" th:text="${item.customLink_desc}"></p>
+                <p class="mt-1.5 line-clamp-1 leading-6 text-sm" th:text="${item.customLink_desc}"></p>
               </div>
               <div class="mt-2.5 flex items-center justify-between gap-2">
                 <span
