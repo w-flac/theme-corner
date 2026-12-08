@@ -11,7 +11,7 @@
   </div>
   <ul
     id="post-module-list"
-    class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3"
+    class="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
     th:with="isLoadMore=${indexBlog.moreStyle == 'loadMore'}, rawLimit=${theme.config.oIndex.Blog.blogStyle ?: 5}, postLimit=${isLoadMore ? ((rawLimit == 8 or rawLimit == '8') ? 9 : 6) : rawLimit}, posts=${postFinder.list({page: 1, size: postLimit, sort: {'spec.publishTime,desc'}})}"
     th:attr="data-load-more=${isLoadMore}, data-has-next=${posts.hasNext}, data-default-cover=${#theme.assets('/images/blog.avif')}, data-no-more-text=${indexBlog.noMoreText ?: '已加载全部文章'}"
   >
@@ -21,7 +21,7 @@
       th:each="post : ${posts.items}"
     >
       <img
-        class="h-48 w-full shrink-0 object-cover lg:h-52"
+        class="h-44 w-full shrink-0 border-b border-gray-100 object-cover dark:border-white/10"
         sizes="(max-width: 1600px) 100vw, 1600px"
         th:if="${not #strings.isEmpty(post.spec.cover)}"
         th:src="${post.spec.cover}"
@@ -31,8 +31,8 @@
                   ${thumbnail.gen(post.spec.cover, 'l')} 1200w,
                   ${thumbnail.gen(post.spec.cover, 'xl')} 1600w|"
       />
-      <img class="h-48 w-full shrink-0 object-cover lg:h-52" th:if="${#strings.isEmpty(post.spec.cover)}" th:alt="${post.spec.title}" th:src="${#theme.assets('/images/blog.avif')}" />
-      <div class="flex flex-1 flex-col gap-3 p-5 md:p-6">
+      <img class="h-44 w-full shrink-0 border-b border-gray-100 object-cover dark:border-white/10" th:if="${#strings.isEmpty(post.spec.cover)}" th:alt="${post.spec.title}" th:src="${#theme.assets('/images/blog.avif')}" />
+      <div class="flex flex-1 flex-col gap-2.5 p-5">
         <div class="flex items-center gap-3 text-xs tracking-[0.35em] text-gray-400 uppercase dark:text-white/50">
           <span th:text="${#dates.format(post.spec.publishTime, 'yyyy-MM-dd')}"></span>
           <span class="h-px w-4 bg-gray-200 dark:bg-white/10"></span>
@@ -44,9 +44,9 @@
           ></a>
         </div>
         <a th:href="@{${post.status.permalink}}">
-          <h4 class="text-xl font-normal text-gray-900 dark:text-white" th:text="${post.spec.title}"></h4>
+          <h4 class="text-lg font-medium text-gray-900 dark:text-white" th:text="${post.spec.title}"></h4>
         </a>
-        <p class="line-clamp-3 h-[3lh] overflow-hidden text-sm leading-relaxed text-gray-600 md:text-base dark:text-white/70" th:text="${post.status.excerpt}"></p>
+        <p class="line-clamp-2 h-[2lh] overflow-hidden text-sm leading-relaxed text-gray-600 dark:text-white/70" th:text="${post.status.excerpt}"></p>
         <div class="mt-auto flex items-center justify-between pt-2">
           <a class="inline-flex items-center gap-1 text-xs font-medium text-gray-900 lg:text-sm dark:text-white" th:href="@{${post.status.permalink}}">阅读全文</a>
           <ul class="flex items-center gap-2 text-xs text-gray-500 dark:text-white/50">

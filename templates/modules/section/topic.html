@@ -27,7 +27,7 @@
           <img
             th:src="${not #strings.isEmpty(item.spec.cover) ? item.spec.cover : #theme.assets('/images/blog.avif')}"
             th:alt="${item.spec.displayName}"
-            class="h-36 w-full object-cover"
+            class="h-36 w-full border-b border-gray-100 object-cover dark:border-white/10"
           />
         </a>
 
