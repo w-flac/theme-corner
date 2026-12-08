@@ -26,7 +26,7 @@
           <img th:if="${theme.config.oIndex.sideWeb.site_enabled == 'custom'}" alt="logo" th:src="${theme.config.oIndex.sideWeb.custom_logo}" class="h-8 rounded-lg object-cover" />
         </a>
       </div>
-      <ul class="hidden items-center justify-center gap-4 text-base font-normal text-white md:flex lg:w-3/5 dark:text-black" th:with="menu = ${menuFinder.getPrimary()}">
+      <ul class="hidden items-center justify-center gap-2 text-base font-normal text-white md:flex lg:w-3/5 dark:text-black" th:with="menu = ${menuFinder.getPrimary()}">
         <th:block th:each="menuItem,iter : ${menu.menuItems}">
           <li th:if="${#lists.isEmpty(menuItem.children)}">
             <a th:href="@{${menuItem.status.href}}" th:target="${menuItem.spec.target?.value}" th:text="${menuItem.status.displayName}" class="block px-4 py-1 leading-8"></a>
