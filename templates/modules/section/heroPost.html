@@ -6,7 +6,7 @@
       <th:block th:if="${not #strings.isEmpty(hero.heroPost)}" th:with="selectedPost=${postFinder.getByName(hero.heroPost)}">
         <section class="pt-28 md:pt-36" th:attr="id=${selectedPost != null ? selectedPost.metadata.name : 'hero-section'}">
           <div
-            class="flex flex-col gap-4 rounded-3xl bg-gray-400/10 p-4 transition-colors duration-300 md:flex-row md:items-center md:gap-6 md:p-6 lg:gap-14 lg:p-14 dark:bg-white/5"
+            class="flex flex-col gap-4 rounded-3xl bg-gray-400/10 p-4 transition-colors duration-300 md:flex-row md:items-center md:gap-6 md:p-6 lg:gap-10 lg:p-10 dark:bg-white/5"
           >
             <div class="w-full shrink-0 md:w-1/2">
               <img
@@ -18,16 +18,16 @@
                       ${thumbnail.gen(selectedPost.spec.cover, 'l')} 1200w,
                       ${thumbnail.gen(selectedPost.spec.cover, 'xl')} 1600w|"
                 sizes="(max-width: 1600px) 100vw, 1600px"
-                class="h-60 w-full rounded-2xl object-cover md:h-72 xl:h-90"
+                class="h-56 w-full rounded-2xl object-cover md:h-68 lg:h-72"
               />
               <img
-                class="h-60 w-full rounded-2xl object-cover md:h-72 xl:h-90"
+                class="h-56 w-full rounded-2xl object-cover md:h-68 lg:h-72"
                 th:src="${#theme.assets('/images/blog.avif')}"
                 th:if="${selectedPost == null or #strings.isEmpty(selectedPost.spec.cover)}"
               />
             </div>
 
-            <div class="flex w-full flex-col justify-center gap-3 p-2 md:w-1/2 md:gap-4 md:p-0 lg:gap-6">
+            <div class="flex w-full flex-col justify-center gap-3 p-2 md:w-1/2 md:gap-4 md:p-0">
               <div class="flex items-center gap-2">
                 <span class="hidden h-px w-3 bg-gray-400 md:block dark:bg-white/20"></span>
                 <p
@@ -67,17 +67,17 @@
         <ul class="swiper-wrapper h-120! md:h-fit!">
           <li th:each="banner : ${hero.customHero}" class="swiper-slide h-full w-full">
             <div
-              class="flex h-full flex-col gap-4 rounded-3xl bg-gray-400/10 p-4 transition-colors duration-300 md:flex-row md:items-center md:gap-6 md:p-6 lg:gap-14 lg:p-14 dark:bg-white/5"
+              class="flex h-full flex-col gap-4 rounded-3xl bg-gray-400/10 p-4 transition-colors duration-300 md:flex-row md:items-center md:gap-6 md:p-6 lg:gap-10 lg:p-10 dark:bg-white/5"
             >
               <div class="w-full shrink-0 md:w-1/2">
                 <img
                   th:if="${not #strings.isEmpty(banner.customImg)}"
                   th:src="${banner.customImg}"
                   th:alt="${banner.customTitle}"
-                  class="h-60 w-full rounded-2xl object-cover md:h-72 xl:h-90"
+                  class="h-56 w-full rounded-2xl object-cover md:h-68 lg:h-72"
                 />
               </div>
-              <div class="flex h-full w-full flex-col justify-center gap-3 p-2 md:w-1/2 md:gap-4 md:p-0 lg:gap-6">
+              <div class="flex h-full w-full flex-col justify-center gap-3 p-2 md:w-1/2 md:gap-4 md:p-0">
                 <div class="flex items-center gap-2" th:if="${not #strings.isEmpty(banner.customTag)}">
                   <span class="hidden h-px w-3 bg-gray-400 md:block dark:bg-white/20"></span>
                   <p class="text-xs font-semibold tracking-[0.15em] text-gray-500 uppercase dark:text-white/50" th:text="${banner.customTag}"></p>
