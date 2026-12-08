@@ -10,8 +10,10 @@
     <p class="text-xs text-gray-500 md:text-sm dark:text-white/60" th:text="${indexBlog.blogDesc ?: '请在主题设置中添加概要'}"></p>
   </div>
   <ul
+    id="post-module-list"
     class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3"
-    th:with="postLimit=${theme.config.oIndex.Blog.blogStyle ?: 5}, posts=${postFinder.list({page: 1, size: postLimit, sort: {'spec.publishTime,desc'}})}"
+    th:with="isLoadMore=${indexBlog.moreStyle == 'loadMore'}, rawLimit=${theme.config.oIndex.Blog.blogStyle ?: 5}, postLimit=${isLoadMore ? ((rawLimit == 8 or rawLimit == '8') ? 9 : 6) : rawLimit}, posts=${postFinder.list({page: 1, size: postLimit, sort: {'spec.publishTime,desc'}})}"
+    th:attr="data-load-more=${isLoadMore}, data-has-next=${posts.hasNext}, data-default-cover=${#theme.assets('/images/blog.avif')}, data-no-more-text=${indexBlog.noMoreText ?: '已加载全部文章'}"
   >
     <li
       class="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white dark:border-white/10 dark:bg-white/5"
@@ -77,6 +79,7 @@
       </div>
     </li>
     <li
+      th:if="${indexBlog.moreStyle != 'loadMore'}"
       class="relative flex flex-col overflow-hidden rounded-2xl border border-gray-200/50 bg-linear-to-br from-gray-50/80 to-gray-100/60 backdrop-blur-sm dark:border-gray-700/50 dark:from-gray-800/40 dark:to-gray-900/30 dark:backdrop-blur-sm"
     >
       <!-- 装饰性背景图案 -->
@@ -117,4 +120,13 @@
       </div>
     </li>
   </ul>
+  <div id="post-module-load-more-wrap" th:if="${indexBlog.moreStyle == 'loadMore'}" class="mt-10 flex justify-center">
+    <button
+      id="post-module-load-btn"
+      type="button"
+      class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-gray-200/80 bg-white/80 px-6 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:border-gray-300 hover:text-gray-900 dark:border-white/10 dark:bg-white/5 dark:text-white/80 dark:hover:border-white/25 dark:hover:text-white"
+    >
+      <span data-load-label>[[${#strings.isEmpty(indexBlog.loadMoreText) ? '加载更多' : indexBlog.loadMoreText}]]</span>
+    </button>
+  </div>
 </section>

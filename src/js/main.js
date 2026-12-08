@@ -17,6 +17,7 @@ import "./lib/mobileMenu.js";
 import "./lib/shareModal.js";
 import "./lib/upvote.js";
 import "./lib/heroSwiper.js";
+import "./lib/postLoadMore.js";
 
 // 将 toggleMenu 直接定义在 window 对象上，确保 HTML 中的 onclick 可以访问
 window.toggleMenu = function toggleMenu(button) {
