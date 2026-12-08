@@ -1,0 +1,11 @@
+<!doctype html>
+<html
+  th:replace="~{modules/layout :: html(title = |标签 - ${site.title}|, header = 'default', footer = 'default', head = null, content = ~{::content})}"
+  xmlns:th="https://www.thymeleaf.org"
+>
+  <th:block th:fragment="content">
+    <th:block
+      th:replace="~{modules/section/topic :: list(items = ${tags}, title = '全部标签', countLabel = |共 ${#lists.size(tags)} 个标签|, emptyText = '暂无标签', isTag = true)}"
+    ></th:block>
+  </th:block>
+</html>

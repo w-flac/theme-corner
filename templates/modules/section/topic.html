@@ -1,0 +1,86 @@
+<th:block th:fragment="list(items, title, countLabel, emptyText, isTag)">
+  <section class="mx-auto max-w-5xl space-y-10 pt-28 pb-16 md:pt-36">
+    <div class="flex items-center gap-1">
+      <svg class="icon size-8 shrink-0" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+        <path
+          d="M885.333333 96c23.786667 0 39.253333 25.034667 28.618667 46.314667a7024.8 7024.8 0 0 0-56.917333 116.234666A424.853333 424.853333 0 0 1 938.666667 509.589333c0 235.637333-191.029333 426.666667-426.666667 426.666667s-426.666667-191.029333-426.666667-426.666667c0-235.648 191.029333-426.666667 426.666667-426.666666a424.938667 424.938667 0 0 1 196.544 47.872C762.453333 107.573333 821.482667 96 885.333333 96z m-164.234666 99.381333a32 32 0 0 1-29.696-1.066666A360.821333 360.821333 0 0 0 512 146.933333c-200.298667 0-362.666667 162.368-362.666667 362.666667 0 200.288 162.368 362.666667 362.666667 362.666667s362.666667-162.378667 362.666667-362.666667a360.96 360.96 0 0 0-79.850667-227.061333 32 32 0 0 1-4-33.706667 5870.922667 5870.922667 0 0 1 41.322667-85.589333c-39.786667 4.970667-76.768 15.701333-111.04 32.149333zM330.666667 362.666667a42.666667 42.666667 0 0 1 42.666666 42.666666v64a42.666667 42.666667 0 1 1-85.333333 0v-64a42.666667 42.666667 0 0 1 42.666667-42.666666z m170.666666 0a42.666667 42.666667 0 0 1 42.666667 42.666666v64a42.666667 42.666667 0 1 1-85.333333 0v-64a42.666667 42.666667 0 0 1 42.666666-42.666666z"
+        ></path>
+      </svg>
+      <h2 class="shrink-0 text-2xl font-medium text-gray-800 dark:text-white/90" th:text="${title}"></h2>
+      <span class="mx-2 h-10 w-px bg-gray-400 md:h-6 dark:bg-white/50"></span>
+      <p class="text-xs text-gray-500 md:text-sm dark:text-white/60" th:text="${countLabel}"></p>
+    </div>
+
+    <div
+      th:if="${#lists.isEmpty(items)}"
+      class="rounded-2xl border border-gray-200/60 bg-white/60 p-8 text-center text-sm text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-white/60"
+      th:text="${emptyText}"
+    ></div>
+
+    <ul th:unless="${#lists.isEmpty(items)}" class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <li
+        th:each="item : ${items}"
+        th:with="posts=${isTag ? postFinder.list({page: 1, size: 1, tagName: item.metadata.name, sort: {'spec.publishTime,desc'}}) : postFinder.list({page: 1, size: 1, categoryName: item.metadata.name, sort: {'spec.publishTime,desc'}})}, defaultDesc=${isTag ? '似乎少了点什么？去为这个标签添加一段介绍吧。' : '似乎少了点什么？去为这个分类添加一段介绍吧。'}"
+        class="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200/60 bg-white/60 dark:border-white/10 dark:bg-white/5"
+      >
+        <a th:href="@{${item.status.permalink}}" class="block shrink-0 overflow-hidden">
+          <img
+            th:src="${not #strings.isEmpty(item.spec.cover) ? item.spec.cover : #theme.assets('/images/blog.avif')}"
+            th:alt="${item.spec.displayName}"
+            class="h-36 w-full object-cover"
+          />
+        </a>
+
+        <div class="flex flex-1 flex-col gap-4 p-5">
+          <div class="space-y-2">
+            <a th:href="@{${item.status.permalink}}" class="group flex items-baseline justify-between gap-3">
+              <h3 class="flex min-w-0 items-center gap-2 text-lg font-medium text-gray-900 transition-colors group-hover:text-black dark:text-white/90 dark:group-hover:text-white">
+                <th:block th:if="${isTag}">
+                  <span
+                    th:if="${not #strings.isEmpty(item.spec.color)}"
+                    class="size-2.5 shrink-0 rounded-full"
+                    th:style="|background-color: ${item.spec.color};|"
+                  ></span>
+                  <span th:if="${#strings.isEmpty(item.spec.color)}" class="shrink-0 text-sm text-gray-400 dark:text-white/40">#</span>
+                </th:block>
+                <span class="truncate" th:text="${item.spec.displayName}"></span>
+              </h3>
+              <span class="shrink-0 text-xs text-gray-400 dark:text-white/40" th:text="|${item.postCount ?: 0} 篇|"></span>
+            </a>
+
+            <p
+              class="line-clamp-1 min-h-[1lh] text-sm leading-6 text-gray-500 dark:text-white/60"
+              th:text="${#strings.isEmpty(item.spec.description) ? defaultDesc : item.spec.description}"
+            ></p>
+
+            <div th:if="${not isTag and not #lists.isEmpty(item.children)}" class="flex flex-wrap gap-1.5 pt-1">
+              <a
+                th:each="child : ${item.children}"
+                th:href="@{${child.status.permalink}}"
+                class="inline-flex items-center gap-1 rounded-full border border-dashed border-gray-200/70 px-2.5 py-0.5 text-xs text-gray-500 transition-colors hover:text-gray-800 dark:border-white/10 dark:text-white/60 dark:hover:text-white/90"
+              >
+                <span th:text="${child.spec.displayName}"></span>
+                <span class="opacity-60" th:text="${child.postCount ?: 0}"></span>
+              </a>
+            </div>
+          </div>
+
+          <ul class="space-y-1.5 border-t border-gray-200/60 pt-3 text-xs text-gray-500 dark:border-white/10 dark:text-white/50">
+            <li th:each="post : ${posts.items}">
+              <a
+                th:href="@{${post.status.permalink}}"
+                class="flex items-center justify-between gap-3 py-1 transition-colors hover:text-gray-900 dark:hover:text-white"
+              >
+                <span class="truncate" th:text="${post.spec.title}"></span>
+                <span class="shrink-0 font-mono opacity-60" th:text="${#temporals.format(post.spec.publishTime,'MM-dd')}"></span>
+              </a>
+            </li>
+            <li class="py-1 text-gray-400 dark:text-white/30" th:if="${#lists.isEmpty(posts.items)}">
+              暂无文章
+            </li>
+          </ul>
+        </div>
+      </li>
+    </ul>
+  </section>
+</th:block>

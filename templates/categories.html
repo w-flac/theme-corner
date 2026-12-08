@@ -1,0 +1,11 @@
+<!doctype html>
+<html
+  th:replace="~{modules/layout :: html(title = |分类 - ${site.title}|, header = 'default', footer = 'default', head = null, content = ~{::content})}"
+  xmlns:th="https://www.thymeleaf.org"
+>
+  <th:block th:fragment="content">
+    <th:block
+      th:replace="~{modules/section/topic :: list(items = ${categories}, title = '全部分类', countLabel = |共 ${#lists.size(categories)} 个分类|, emptyText = '暂无分类', isTag = false)}"
+    ></th:block>
+  </th:block>
+</html>
