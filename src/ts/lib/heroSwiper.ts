@@ -6,6 +6,22 @@ window.addEventListener("DOMContentLoaded", () => {
     const swiperEl = document.getElementById(selector);
     if (!(swiperEl instanceof HTMLElement)) return;
 
+    if (selector === "link-rss-hero") {
+      swiperEl.querySelectorAll<HTMLImageElement>("img[data-fallback]").forEach((img) => {
+        const applyFallback = () => {
+          const fallback = img.dataset.fallback;
+          if (fallback && img.getAttribute("src") !== fallback) {
+            img.src = fallback;
+          }
+        };
+        if (img.complete && img.naturalWidth === 0) {
+          applyFallback();
+        } else {
+          img.addEventListener("error", applyFallback, { once: true });
+        }
+      });
+    }
+
     try {
       new Swiper(swiperEl, {
         modules: [Autoplay, Pagination],
