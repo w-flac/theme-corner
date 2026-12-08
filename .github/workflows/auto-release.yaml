@@ -1,0 +1,83 @@
+name: Auto Release
+
+on:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Check Version & Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check theme.yaml version
+        id: check_version
+        run: |
+          VERSION=$(ruby -ryaml -e "puts YAML.load_file('theme.yaml').dig('spec', 'version').to_s.strip")
+          if [ -z "$VERSION" ]; then
+            echo "Error: spec.version is empty in theme.yaml"
+            exit 1
+          fi
+          echo "Detected theme.yaml version: $VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+          if git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null 2>&1; then
+            echo "Tag $VERSION already exists, skipping release."
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Tag $VERSION does not exist, preparing release."
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup pnpm
+        if: steps.check_version.outputs.should_release == 'true'
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.3.4
+
+      - name: Setup Node.js
+        if: steps.check_version.outputs.should_release == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        if: steps.check_version.outputs.should_release == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Build & Package theme
+        if: steps.check_version.outputs.should_release == 'true'
+        run: pnpm build
+
+      - name: Create GitHub Release
+        if: steps.check_version.outputs.should_release == 'true'
+        env:
+          HAS_RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN != '' }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          VERSION: ${{ steps.check_version.outputs.version }}
+        run: |
+          if [ "$HAS_RELEASE_TOKEN" = "true" ]; then
+            gh release create "$VERSION" \
+              --target "$GITHUB_SHA" \
+              --title "$VERSION" \
+              --generate-notes
+          else
+            gh release create "$VERSION" dist/*.zip \
+              --target "$GITHUB_SHA" \
+              --title "$VERSION" \
+              --generate-notes
+          fi
