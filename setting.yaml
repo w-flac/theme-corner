@@ -224,13 +224,18 @@ spec:
               key: categoryDesc
               label: 描述
               value: ""
-            - $formkit: repeater
+            - $formkit: array
               if: $get(oCat_style).value == "default"
               name: categoryList
               id: categoryList
               key: categoryList
               label: 分类选择
               value: []
+              itemLabels:
+                - type: text
+                  label: $value.categoryItem_title
+                - type: text
+                  label: $value.categoryItem_desc
               children:
                 - $formkit: text
                   name: categoryItem_title
