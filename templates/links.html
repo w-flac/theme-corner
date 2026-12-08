@@ -1,51 +1,84 @@
 <!doctype html>
 <html
-  th:replace="~{modules/layout :: html(title = |链接 - ${site.title}|, header = 'default', footer = 'default', head = null,content = ~{::content})}"
+  th:replace="~{modules/layout :: html(title = |${linksTitle ?: '链接'} - ${site.title}|, header = 'default', footer = 'default', head = null, content = ~{::content})}"
   xmlns:th="https://www.thymeleaf.org"
 >
   <th:block th:fragment="content">
-    <section class="mx-auto max-w-5xl space-y-10 pt-28 pb-16 md:pt-36">
-      <th:block th:each="group,iterStat : ${groups}">
+    <section class="mx-auto max-w-5xl space-y-10 pt-28 pb-16">
+      <!-- 友链 RSS 动态 -->
+      <th:block th:replace="~{modules/section/linkRss}" />
+
+      <!-- 友链分组列表 -->
+      <div
+        th:if="${#lists.isEmpty(groups)}"
+        class="rounded-2xl border border-gray-200/60 bg-white/60 p-8 text-center text-sm text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-white/60"
+      >
+        暂无友链
+      </div>
+
+      <th:block th:each="item : ${groups}">
         <div class="flex items-center gap-1">
           <svg class="icon size-8 shrink-0" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
             <path
               d="M885.333333 96c23.786667 0 39.253333 25.034667 28.618667 46.314667a7024.8 7024.8 0 0 0-56.917333 116.234666A424.853333 424.853333 0 0 1 938.666667 509.589333c0 235.637333-191.029333 426.666667-426.666667 426.666667s-426.666667-191.029333-426.666667-426.666667c0-235.648 191.029333-426.666667 426.666667-426.666666a424.938667 424.938667 0 0 1 196.544 47.872C762.453333 107.573333 821.482667 96 885.333333 96z m-164.234666 99.381333a32 32 0 0 1-29.696-1.066666A360.821333 360.821333 0 0 0 512 146.933333c-200.298667 0-362.666667 162.368-362.666667 362.666667 0 200.288 162.368 362.666667 362.666667 362.666667s362.666667-162.378667 362.666667-362.666667a360.96 360.96 0 0 0-79.850667-227.061333 32 32 0 0 1-4-33.706667 5870.922667 5870.922667 0 0 1 41.322667-85.589333c-39.786667 4.970667-76.768 15.701333-111.04 32.149333zM330.666667 362.666667a42.666667 42.666667 0 0 1 42.666666 42.666666v64a42.666667 42.666667 0 1 1-85.333333 0v-64a42.666667 42.666667 0 0 1 42.666667-42.666666z m170.666666 0a42.666667 42.666667 0 0 1 42.666667 42.666666v64a42.666667 42.666667 0 1 1-85.333333 0v-64a42.666667 42.666667 0 0 1 42.666666-42.666666z"
             ></path>
           </svg>
-          <h2 class="shrink-0 text-2xl font-medium text-gray-800 dark:text-white/90" th:text="${group.spec.displayName}"></h2>
+          <h2 class="shrink-0 text-2xl font-medium text-gray-800 dark:text-white/90" th:text="${item.spec.displayName ?: '未分组'}"></h2>
           <span class="mx-2 h-6 w-px bg-gray-400 dark:bg-white/50"></span>
-          <p class="text-xs text-gray-500 md:text-sm dark:text-white/60" th:text="${#annotations.getOrDefault(group, 'lGroupDesc', '') ?: '用户暂未设置简介'}"></p>
+          <p class="text-xs text-gray-500 md:text-sm dark:text-white/60" th:text="${#annotations.getOrDefault(item, 'lGroupDesc', '') ?: '用户暂未设置简介'}"></p>
         </div>
+
         <ul class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <li class="group flex gap-4 rounded-2xl border border-gray-200/60 bg-white/60 p-4 dark:border-white/10 dark:bg-white/5" th:each="link : ${group.links}">
-            <div class="h-16 w-16 shrink-0 overflow-hidden rounded-full border border-gray-200/60 dark:border-white/10">
-              <img class="h-full w-full object-cover" th:src="${link.spec.logo}" th:alt="${link.spec.displayName}" />
-            </div>
-            <div class="flex flex-1 flex-col justify-between text-xs text-gray-500 dark:text-white/60">
-              <div>
-                <div class="flex items-center justify-between text-sm text-gray-800 dark:text-white">
-                  <span class="font-medium" th:text="${link.spec.displayName}"></span>
+          <li th:each="link : ${item.links}">
+            <a
+              th:href="${link.spec.url}"
+              target="_blank"
+              rel="noreferrer"
+              class="group flex h-full gap-3.5 rounded-2xl border border-gray-200/60 bg-white/60 p-4 dark:border-white/10 dark:bg-white/5"
+            >
+              <div class="size-14 shrink-0 overflow-hidden rounded-full border border-gray-200/60 dark:border-white/10">
+                <img
+                  class="h-full w-full object-cover"
+                  loading="lazy"
+                  th:src="${not #strings.isEmpty(link.spec.logo) ? link.spec.logo : #theme.assets('/images/blog.avif')}"
+                  th:alt="${link.spec.displayName}"
+                />
+              </div>
+
+              <div class="flex min-w-0 flex-1 flex-col justify-between text-xs text-gray-500 dark:text-white/60">
+                <div>
+                  <div class="flex items-center justify-between gap-2" th:with="accessState=${link.status?.verification?.access?.state?.name()}">
+                    <h3 class="truncate text-base font-medium text-gray-800 dark:text-white" th:text="${link.spec.displayName}"></h3>
+                    <span
+                      th:if="${accessState != null}"
+                      th:text="${accessState == 'ACCESSIBLE' ? '在线' : (accessState == 'INACCESSIBLE' ? '离线' : '检测中')}"
+                      th:classappend="${accessState == 'ACCESSIBLE'}
+                        ? ' border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-400'
+                        : ' border-gray-200/70 bg-gray-100/70 text-gray-400 dark:border-white/10 dark:bg-white/5 dark:text-white/40'"
+                      class="shrink-0 rounded-full border px-2 py-0.5 text-xs"
+                    ></span>
+                  </div>
+                  <p
+                    class="mt-1.5 line-clamp-2 min-h-[2lh] leading-5"
+                    th:text="${#strings.isEmpty(link.spec.description) ? '暂无简介' : link.spec.description}"
+                  ></p>
+                </div>
+                <div class="mt-2.5 flex items-center justify-between gap-2">
                   <span
-                    class="rounded-full border border-gray-200/60 px-2 py-1 text-xs text-gray-400 dark:border-white/10 dark:text-white/40"
-                    th:text="${group.spec.displayName}"
+                    class="truncate text-gray-400 transition-colors duration-300 group-hover:text-black dark:text-white/40 dark:group-hover:text-white"
+                    th:text="${#strings.replace(#strings.replace(link.spec.url, 'https://', ''), 'http://', '')}"
+                  ></span>
+                  <span
+                    class="shrink-0 text-gray-400 dark:text-white/40"
+                    th:text="${#temporals.format(link.metadata.creationTimestamp,'yyyy年MM月')}"
                   ></span>
                 </div>
-                <p class="mt-2 line-clamp-1 leading-6" th:text="${link.spec.description}"></p>
               </div>
-              <div class="mt-3 flex items-center justify-between">
-                <a
-                  class="text-xs text-gray-500 transition-colors duration-300 group-hover:text-black dark:text-white/60 dark:group-hover:text-white"
-                  th:href="${link.spec.url}"
-                  th:text="${#strings.replace(#strings.replace(link.spec.url, 'https://', ''), 'http://', '')}"
-                  target="_blank"
-                  rel="noreferrer"
-                ></a>
-                <span class="text-xs text-gray-400 dark:text-white/40" th:text="${#temporals.format(link.metadata.creationTimestamp,'yyyy年MM月')}"></span>
-              </div>
-            </div>
+            </a>
           </li>
         </ul>
       </th:block>
+
       <div
         id="page-comment-section"
         class="mt-16 rounded-2xl border border-gray-200/70 bg-white/70 px-4 py-8 md:p-8 dark:border-white/10 dark:bg-white/5"
@@ -54,5 +87,8 @@
         <halo:comment group="plugin.halo.run" kind="Plugin" th:attr="name=${pluginName}" />
       </div>
     </section>
+
+    <!-- 申请友链 -->
+    <th:block th:replace="~{modules/section/linkApply}" />
   </th:block>
 </html>

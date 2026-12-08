@@ -16,6 +16,7 @@ import "./lib/shareModal";
 import "./lib/upvote";
 import "./lib/heroSwiper";
 import "./lib/postLoadMore";
+import "./lib/linksPage";
 
 declare global {
   interface Window {

@@ -1,0 +1,46 @@
+<th:block th:if="${linkFeedFinder != null}" th:with="feeds=${linkFeedFinder.list({limit: 6})}">
+  <div class="swiper" id="link-rss-hero" th:if="${feeds != null and not #lists.isEmpty(feeds.items)}">
+    <ul class="swiper-wrapper">
+      <li class="swiper-slide" th:each="feed : ${feeds.items}">
+        <div class="flex flex-col gap-3 rounded-3xl bg-gray-400/10 p-3.5 transition-colors duration-300 sm:p-4 md:flex-row md:items-center md:gap-6 md:p-6 lg:gap-10 lg:p-10 dark:bg-white/5">
+          <img
+            th:src="${not #strings.isEmpty(feed.authorLogo) ? feed.authorLogo : #theme.assets('/images/blog.avif')}"
+            th:alt="${feed.title}"
+            loading="lazy"
+            class="aspect-video w-full shrink-0 rounded-2xl object-cover md:aspect-auto md:h-68 md:w-1/2 lg:h-72"
+          />
+
+          <div class="flex w-full flex-col justify-center gap-2 p-1.5 sm:p-2 md:w-1/2 md:gap-4 md:p-0">
+            <div class="flex items-center gap-2">
+              <span class="hidden h-px w-3 bg-gray-400 md:block dark:bg-white/20"></span>
+              <p
+                class="truncate text-[11px] font-semibold tracking-[0.15em] text-gray-500 sm:text-xs dark:text-white/50"
+                th:text="${not #strings.isEmpty(feed.linkName) ? feed.linkName : feed.author}"
+              ></p>
+            </div>
+            <h2 class="line-clamp-2 text-xl leading-[1.2] font-medium text-gray-900 sm:text-2xl md:text-3xl dark:text-white">
+              <a th:href="${feed.url}" target="_blank" rel="noreferrer" th:text="${feed.title}"></a>
+            </h2>
+            <p
+              class="line-clamp-2 text-sm leading-relaxed text-gray-600 sm:line-clamp-3 md:text-base dark:text-white/80"
+              th:if="${not #strings.isEmpty(feed.summary)}"
+              th:text="${feed.summary}"
+            ></p>
+            <a
+              th:href="${feed.url}"
+              target="_blank"
+              rel="noreferrer"
+              class="mt-1 inline-flex w-fit items-center gap-1.5 text-xs font-medium text-gray-900 transition-opacity duration-300 hover:opacity-70 md:mt-2 md:text-sm dark:text-white"
+            >
+              阅读原文
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </li>
+    </ul>
+    <div class="swiper-pagination bottom-1! hidden lg:block"></div>
+  </div>
+</th:block>
