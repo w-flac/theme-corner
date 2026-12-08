@@ -5,9 +5,9 @@
 >
   <th:block th:fragment="content">
     <th:block th:if="${theme.config.oIndex.Hero.Hero_enabled == true}">
-      <th:block th:replace="~{modules/heroPost :: heroPost}" />
+      <th:block th:replace="~{modules/section/heroPost :: heroPost}" />
     </th:block>
-    <th:block th:replace="~{modules/postModule}" />
+    <th:block th:replace="~{modules/section/postModule}" />
     <section class="space-y-10 pt-12 pb-12" th:if="${theme.config.oCat.oCat_enabled}" th:with="oCat = ${theme.config.oCat}" id="oIndex_cat">
       <!-- 分类展示 -->
       <div class="flex items-center gap-2">

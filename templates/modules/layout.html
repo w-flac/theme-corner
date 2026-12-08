@@ -13,11 +13,11 @@
   </head>
   <body class="mx-auto w-full max-w-7xl px-4 transition-colors duration-300 sm:p-6 lg:px-8 xl:px-10 dark:bg-gray-900 dark:text-white/70">
     <th:block th:if="${header != null}">
-      <th:block th:replace="~{modules/header}" />
+      <th:block th:replace="~{modules/layout/header}" />
     </th:block>
     <th:block th:replace="${content}" />
     <th:block th:if="${footer != null}">
-      <th:block th:replace="~{modules/footer}" />
+      <th:block th:replace="~{modules/layout/footer}" />
     </th:block>
   </body>
 </html>

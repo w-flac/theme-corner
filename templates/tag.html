@@ -16,9 +16,9 @@
         <p class="text-xs text-gray-500 md:text-sm dark:text-white/60" th:text="${tag.spec.description ?: '用户暂未设置简介'}"></p>
       </div>
       <ul class="mt-10 space-y-6">
-        <th:block th:replace="~{modules/otherPost :: postBlog(posts = ${posts.items}, showPageCategory = false)}"></th:block>
+        <th:block th:replace="~{modules/section/otherPost :: postBlog(posts = ${posts.items}, showPageCategory = false)}"></th:block>
       </ul>
-      <th:block th:replace="~{modules/otherPost :: postPage(pages = ${posts})}"></th:block>
+      <th:block th:replace="~{modules/section/otherPost :: postPage(pages = ${posts})}"></th:block>
     </section>
   </th:block>
 </html>

@@ -17,10 +17,10 @@
       </div>
       <ul class="mt-10 space-y-6" th:each="archive : ${archives.items}">
         <th:block th:each="month : ${archive.months}">
-          <th:block th:replace="~{modules/otherPost :: postBlog(posts = ${month.posts}, showPageCategory = false)}"></th:block>
+          <th:block th:replace="~{modules/section/otherPost :: postBlog(posts = ${month.posts}, showPageCategory = false)}"></th:block>
         </th:block>
       </ul>
-      <th:block th:replace="~{modules/otherPost :: postPage(pages = ${archives})}"></th:block>
+      <th:block th:replace="~{modules/section/otherPost :: postPage(pages = ${archives})}"></th:block>
     </section>
   </th:block>
 </html>
