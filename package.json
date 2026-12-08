@@ -7,7 +7,8 @@
     "dev": "concurrently \"vite\" \"pnpm run tailwind:watch\"",
     "tailwind:watch": "tailwindcss -i ./src/css/input.css -o ./templates/assets/css/style.css --watch",
     "tailwind:build": "tailwindcss -i ./src/css/input.css -o ./templates/assets/css/style.css --minify",
-    "build": "pnpm run tailwind:build && vite build && theme-package"
+    "typecheck": "tsc --noEmit",
+    "build": "pnpm run typecheck && pnpm run tailwind:build && vite build && theme-package"
   },
   "private": true,
   "packageManager": "pnpm@12.3.4",
@@ -23,6 +24,7 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4.3.5",
     "terser": "^5.51.4",
+    "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vite-plugin-static-copy": "^4.1.1"
   },

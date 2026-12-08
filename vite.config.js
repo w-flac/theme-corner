@@ -9,7 +9,7 @@ import fs from "fs";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const SRC_DIR = resolve(__dirname, "src/js");
+const SRC_DIR = resolve(__dirname, "src/ts");
 const OUT_DIR = resolve(__dirname, "templates/assets/js");
 
 // ==============================
@@ -32,7 +32,7 @@ function haloDevBuildPlugin(outDir, srcDir) {
           emptyOutDir: false,
           write: true,
           rollupOptions: {
-            input: resolve(srcDir, "main.js"),
+            input: resolve(srcDir, "main.ts"),
             output: {
               entryFileNames: "main.js",
               format: "es",
@@ -60,8 +60,8 @@ function haloDevBuildPlugin(outDir, srcDir) {
     
     async handleHotUpdate({ file }) {
       const normalized = file.replace(/\\/g, "/");
-      // 监听 src/js 目录的文件变化
-      if (normalized.includes("/src/js/")) {
+      // 监听 src/ts 目录的文件变化
+      if (normalized.includes("/src/ts/")) {
         console.log(`📝 检测到变化: ${normalized}`);
         await buildMainJs();
       }
@@ -90,7 +90,7 @@ export default defineConfig(({ command }) => {
     publicDir: false,
     server: {
       watch: {
-        ignored: ["!**/src/js/**"],
+        ignored: ["!**/src/ts/**"],
       },
     },
     build: {
@@ -109,7 +109,7 @@ export default defineConfig(({ command }) => {
       },
       rollupOptions: {
         treeshake: false,
-        input: resolve(SRC_DIR, "main.js"),
+        input: resolve(SRC_DIR, "main.ts"),
         output: {
           entryFileNames: "main.js",
           assetFileNames: "[name].[ext]",
