@@ -7,27 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const iconBar = document.getElementById("icon-bar");
   const iconClose = document.getElementById("icon-close");
 
-  if (!menuToggle) return;
-
-  const openMenu = () => {
-    document.body.classList.add("overflow-hidden");
-    menuPanel.classList.remove("pointer-events-none");
-    menuPanel.classList.add("pointer-events-auto");
-    menuPanel.removeAttribute("aria-hidden");
-    menuPanel.offsetHeight;
-    menuPanel.classList.remove("opacity-0", "scale-95");
-    menuPanel.classList.add("opacity-100", "scale-100");
-
-    const hideMenu = (event) => {
-      if (!menuToggle.contains(event.target) && !menuPanel.contains(event.target)) {
-        closeMenu();
-        document.removeEventListener("click", hideMenu);
-      }
-    };
-    setTimeout(() => {
-      document.addEventListener("click", hideMenu);
-    }, 100);
-  };
+  if (!menuToggle || !menuPanel || !iconBar || !iconClose) return;
 
   const closeMenu = () => {
     document.body.classList.remove("overflow-hidden");
@@ -40,12 +20,32 @@ document.addEventListener("DOMContentLoaded", () => {
       menuPanel.classList.remove("pointer-events-auto");
       menuPanel.classList.add("pointer-events-none");
       menuPanel.setAttribute("aria-hidden", "true");
-    }, 200); // 匹配动画时间
+    }, 200);
+  };
+
+  const openMenu = () => {
+    document.body.classList.add("overflow-hidden");
+    menuPanel.classList.remove("pointer-events-none");
+    menuPanel.classList.add("pointer-events-auto");
+    menuPanel.removeAttribute("aria-hidden");
+    void menuPanel.offsetHeight;
+    menuPanel.classList.remove("opacity-0", "scale-95");
+    menuPanel.classList.add("opacity-100", "scale-100");
+
+    const hideMenu = (event: MouseEvent) => {
+      const target = event.target as Node | null;
+      if (target && !menuToggle.contains(target) && !menuPanel.contains(target)) {
+        closeMenu();
+        document.removeEventListener("click", hideMenu);
+      }
+    };
+    setTimeout(() => {
+      document.addEventListener("click", hideMenu);
+    }, 100);
   };
 
   menuToggle.addEventListener("click", () => {
     const isHidden = menuPanel.classList.contains("pointer-events-none");
-
     if (isHidden) {
       iconBar.classList.add("hidden");
       iconClose.classList.remove("hidden");

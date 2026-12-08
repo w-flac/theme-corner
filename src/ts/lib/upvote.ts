@@ -1,30 +1,41 @@
 // 点赞功能类
-class Upvote {
-  constructor(storageKey, plural, apiEndpoint = "/apis/api.halo.run/v1alpha1/trackers/upvote", group = "content.halo.run") {
+export class Upvote {
+  private readonly storageKey: string;
+  private readonly plural: string;
+  private readonly apiEndpoint: string;
+  private readonly group: string;
+  private liked: string[] = [];
+  private processing = false;
+
+  constructor(
+    storageKey: string,
+    plural: string,
+    apiEndpoint = "/apis/api.halo.run/v1alpha1/trackers/upvote",
+    group = "content.halo.run"
+  ) {
     this.storageKey = storageKey;
     this.plural = plural;
     this.apiEndpoint = apiEndpoint;
     this.group = group;
-    this.liked = [];
-    this.processing = false;
   }
 
-  init() {
-    this.liked = JSON.parse(localStorage.getItem(this.storageKey) || "[]");
-    document.addEventListener("click", this.handleClick.bind(this));
+  init(): void {
+    this.liked = JSON.parse(localStorage.getItem(this.storageKey) || "[]") as string[];
+    document.addEventListener("click", (e) => this.handleClick(e));
     this.liked.forEach((itemName) => this.setLikedState(itemName));
   }
 
-  handleClick(e) {
-    const btn = e.target.closest(".upvote-btn");
+  private handleClick(e: MouseEvent): void {
+    const target = e.target as Element | null;
+    const btn = target?.closest<HTMLButtonElement>(".upvote-btn");
     if (!btn) return;
     e.preventDefault();
     e.stopPropagation();
     const itemName = btn.dataset.articleName || btn.dataset.pageName;
-    if (itemName) this.click(itemName);
+    if (itemName) void this.click(itemName);
   }
 
-  async click(itemName) {
+  async click(itemName: string): Promise<void> {
     if (this.liked.includes(itemName) || this.processing) return;
     this.processing = true;
 
@@ -39,8 +50,6 @@ class Upvote {
 
       this.liked.push(itemName);
       localStorage.setItem(this.storageKey, JSON.stringify(this.liked));
-
-      // 更新UI
       this.updateUI(itemName);
     } catch (err) {
       console.error("点赞失败，请重试:", err);
@@ -49,29 +58,27 @@ class Upvote {
     }
   }
 
-  setLikedState(itemName) {
+  private setLikedState(itemName: string): void {
     this.updateButtonState(itemName);
   }
 
-  updateUI(itemName) {
-    // 更新计数
+  private updateUI(itemName: string): void {
     const countEl = document.querySelector(`[data-upvote-post-name="${itemName}"], [data-upvote-page-name="${itemName}"]`);
     if (countEl) {
-      const currentCount = parseInt(countEl.textContent) || 0;
-      countEl.textContent = currentCount + 1;
+      const currentCount = Number.parseInt(countEl.textContent || "0", 10) || 0;
+      countEl.textContent = String(currentCount + 1);
     }
-
-    // 更新按钮状态
     this.updateButtonState(itemName);
   }
 
-  updateButtonState(itemName) {
-    const btn = document.querySelector(`.upvote-btn[data-article-name="${itemName}"], .upvote-btn[data-page-name="${itemName}"]`);
+  private updateButtonState(itemName: string): void {
+    const btn = document.querySelector<HTMLButtonElement>(
+      `.upvote-btn[data-article-name="${itemName}"], .upvote-btn[data-page-name="${itemName}"]`
+    );
     if (btn) {
       btn.disabled = true;
       btn.classList.add("cursor-not-allowed");
 
-      // 替换心形图标为红色实心心形
       const svg = btn.querySelector("svg");
       if (svg) {
         svg.outerHTML = `<svg class="size-5" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
@@ -81,23 +88,15 @@ class Upvote {
     }
   }
 }
-// 自动初始化点赞功能
+
 document.addEventListener("DOMContentLoaded", () => {
-  // 检查页面上是否有点赞按钮
   const hasArticleButton = document.querySelector("[data-article-name]");
   const hasPageButton = document.querySelector("[data-page-name]");
 
   if (hasArticleButton) {
-    // 文章页面点赞
-    const postUpvote = new Upvote("halo.upvoted.post.names", "posts");
-    postUpvote.init();
+    new Upvote("halo.upvoted.post.names", "posts").init();
   }
-
   if (hasPageButton) {
-    // 页面页面点赞
-    const pageUpvote = new Upvote("halo.upvoted.singlepage.names", "singlepages");
-    pageUpvote.init();
+    new Upvote("halo.upvoted.singlepage.names", "singlepages").init();
   }
 });
-
-export { Upvote };
