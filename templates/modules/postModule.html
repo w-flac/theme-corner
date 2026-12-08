@@ -14,12 +14,12 @@
     th:with="postLimit=${theme.config.oIndex.Blog.blogStyle ?: 5}, posts=${postFinder.list({page: 1, size: postLimit, sort: {'spec.publishTime,desc'}})}"
   >
     <li
-      class="flex h-fit flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white lg:h-120 dark:border-white/10 dark:bg-white/5"
+      class="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white dark:border-white/10 dark:bg-white/5"
       th:attr="id=|post-${post.metadata.name}|"
       th:each="post : ${posts.items}"
     >
       <img
-        class="h-52 w-full object-cover lg:h-60"
+        class="h-48 w-full shrink-0 object-cover lg:h-52"
         sizes="(max-width: 1600px) 100vw, 1600px"
         th:if="${not #strings.isEmpty(post.spec.cover)}"
         th:src="${post.spec.cover}"
@@ -29,8 +29,8 @@
                   ${thumbnail.gen(post.spec.cover, 'l')} 1200w,
                   ${thumbnail.gen(post.spec.cover, 'xl')} 1600w|"
       />
-      <img class="h-52 w-full object-cover lg:h-60" th:if="${#strings.isEmpty(post.spec.cover)}" th:alt="${post.spec.title}" th:src="${#theme.assets('/images/blog.avif')}" />
-      <div class="flex flex-1 flex-col gap-4 p-6 md:gap-2">
+      <img class="h-48 w-full shrink-0 object-cover lg:h-52" th:if="${#strings.isEmpty(post.spec.cover)}" th:alt="${post.spec.title}" th:src="${#theme.assets('/images/blog.avif')}" />
+      <div class="flex flex-1 flex-col gap-3 p-5 md:p-6">
         <div class="flex items-center gap-3 text-xs tracking-[0.35em] text-gray-400 uppercase dark:text-white/50">
           <span th:text="${#dates.format(post.spec.publishTime, 'yyyy-MM-dd')}"></span>
           <span class="h-px w-4 bg-gray-200 dark:bg-white/10"></span>
@@ -44,8 +44,8 @@
         <a th:href="@{${post.status.permalink}}">
           <h4 class="text-xl font-normal text-gray-900 dark:text-white" th:text="${post.spec.title}"></h4>
         </a>
-        <p class="-mt-2 line-clamp-3 overflow-hidden text-sm leading-relaxed text-gray-600 sm:mt-0 md:text-base dark:text-white/70" th:text="${post.status.excerpt}"></p>
-        <div class="mt-auto flex items-center justify-between">
+        <p class="line-clamp-3 h-[3lh] overflow-hidden text-sm leading-relaxed text-gray-600 md:text-base dark:text-white/70" th:text="${post.status.excerpt}"></p>
+        <div class="mt-auto flex items-center justify-between pt-2">
           <a class="inline-flex items-center gap-1 text-xs font-medium text-gray-900 lg:text-sm dark:text-white" th:href="@{${post.status.permalink}}">阅读全文</a>
           <ul class="flex items-center gap-2 text-xs text-gray-500 dark:text-white/50">
             <li class="flex items-center gap-1">
@@ -80,14 +80,14 @@
       class="relative flex flex-col overflow-hidden rounded-2xl border border-gray-200/50 bg-linear-to-br from-gray-50/80 to-gray-100/60 backdrop-blur-sm dark:border-gray-700/50 dark:from-gray-800/40 dark:to-gray-900/30 dark:backdrop-blur-sm"
     >
       <!-- 装饰性背景图案 -->
-      <div class="absolute inset-0 opacity-5">
-        <svg class="h-full w-full" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <div class="pointer-events-none absolute inset-0 opacity-[0.07] [mask-image:radial-gradient(ellipse_at_center,black_50%,transparent_100%)]">
+        <svg class="h-full w-full" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <pattern height="10" id="grid" patternUnits="userSpaceOnUse" width="10">
-              <path d="M 10 0 L 0 0 0 10" fill="none" stroke="currentColor" stroke-width="0.5" />
+            <pattern height="24" id="grid" patternUnits="userSpaceOnUse" width="24">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="currentColor" stroke-width="1" />
             </pattern>
           </defs>
-          <rect fill="url(#grid)" height="100" width="100" />
+          <rect fill="url(#grid)" height="100%" width="100%" />
         </svg>
       </div>
 
