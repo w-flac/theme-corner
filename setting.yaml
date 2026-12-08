@@ -169,10 +169,22 @@ spec:
                   value: 5
                 - label: 8
                   value: 8
+            - $formkit: select
+              name: moreStyle
+              id: moreStyle
+              key: moreStyle
+              label: 加载模式
+              value: archive
+              if: $get(blog_enabled).value
+              options:
+                - label: 跳转归档
+                  value: archive
+                - label: 加载更多
+                  value: loadMore
             - $formkit: group
               label: 查看更多
               name: more
-              if: $get(blog_enabled).value
+              if: $get(blog_enabled).value && $get(moreStyle).value !== 'loadMore'
               children:
                 - $formkit: text
                   name: moreTitle
@@ -186,6 +198,20 @@ spec:
                   key: moreLink
                   label: 提示
                   value: "查看更多"
+            - $formkit: text
+              name: loadMoreText
+              id: loadMoreText
+              key: loadMoreText
+              label: 加载按钮文案
+              value: "加载更多"
+              if: $get(blog_enabled).value && $get(moreStyle).value === 'loadMore'
+            - $formkit: text
+              name: noMoreText
+              id: noMoreText
+              key: noMoreText
+              label: 无更多提示
+              value: "已加载全部文章"
+              if: $get(blog_enabled).value && $get(moreStyle).value === 'loadMore'
     #分类模块
     - group: oCat
       label: 分类模块
