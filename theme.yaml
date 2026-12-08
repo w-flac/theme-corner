@@ -17,7 +17,7 @@ spec:
   settingName: "theme-corner-setting"
   configMapName: "theme-corner-configMap"
   version: 0.4.0
-  requires: ">=2.22.4"
+  requires: ">=2.26.0"
   license:
     - name: "GPL-3.0"
       url: "https://github.com/w-flac/theme-corner/blob/master/LICENSE"
