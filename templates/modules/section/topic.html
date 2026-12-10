@@ -49,20 +49,9 @@
             </a>
 
             <p
-              class="line-clamp-1 min-h-[1lh] text-sm leading-6 text-gray-500 dark:text-white/60"
+              class="line-clamp-2 min-h-[2lh] text-sm leading-6 text-gray-500 dark:text-white/60"
               th:text="${#strings.isEmpty(item.spec.description) ? defaultDesc : item.spec.description}"
             ></p>
-
-            <div th:if="${not isTag and not #lists.isEmpty(item.children)}" class="flex flex-wrap gap-1.5 pt-1">
-              <a
-                th:each="child : ${item.children}"
-                th:href="@{${child.status.permalink}}"
-                class="inline-flex items-center gap-1 rounded-full border border-dashed border-gray-200/70 px-2.5 py-0.5 text-xs text-gray-500 transition-colors hover:text-gray-800 dark:border-white/10 dark:text-white/60 dark:hover:text-white/90"
-              >
-                <span th:text="${child.spec.displayName}"></span>
-                <span class="opacity-60" th:text="${child.postCount ?: 0}"></span>
-              </a>
-            </div>
           </div>
 
           <ul class="space-y-1.5 border-t border-gray-200/60 pt-3 text-xs text-gray-500 dark:border-white/10 dark:text-white/50">
