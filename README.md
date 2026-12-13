@@ -45,6 +45,8 @@
 - [x] [评论组件](https://halo.run/store/plugins/comment) - 为用户前台提供完整的评论解决方案
 - [x] [搜索组件](https://www.halo.run/store/apps/app-DlacW) - Halo 2.0 的通用搜索组件插件
 - [x] [链接管理](https://www.halo.run/store/apps/app-hfbQg) - 链接管理模块，可用于管理网站友情链接
+- [x] [瞬间](https://www.halo.run/store/apps/app-SnwWD) - Halo 2.0 的瞬间管理插件，提供一个轻量级的内容发布功能
+- [x] [图库管理](https://www.halo.run/store/apps/app-BmQJW) - Halo 2.0 的图库管理插件，支持图片分组管理与 EXIF 信息解析
 - [x] 明暗切换 - 提供夜间模式和日间模式切换功能
 
 ## 👉🏻 安装与配置
