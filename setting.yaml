@@ -610,7 +610,7 @@ spec:
       formSchema:
         - $formkit: group
           name: read
-          help: 此选项开启后可修改模版页面信息，如：归档、链接页。
+          help: 此选项开启后可修改模版页面信息，如：归档、链接、瞬间、图库页。
           children:
             - $formkit: checkbox
               name: oGeneralAgree
@@ -653,3 +653,53 @@ spec:
               key: oGeneraLinks
               label: 显示评论
               value: false
+        - $formkit: group
+          label: 瞬间 / moments
+          name: momentsSetting
+          if: $get(oGeneralAgree).value
+          children:
+            - $formkit: switch
+              name: oGeneraMoments
+              id: oGeneraMoments
+              key: oGeneraMoments
+              label: 启用
+              value: false
+            - $formkit: text
+              name: momentsTitle
+              id: momentsTitle
+              key: momentsTitle
+              label: 标题
+              value: ""
+              if: $get(oGeneraMoments).value
+            - $formkit: text
+              name: momentsDesc
+              id: momentsDesc
+              key: momentsDesc
+              label: 描述
+              value: ""
+              if: $get(oGeneraMoments).value
+        - $formkit: group
+          label: 图库 / photos
+          name: photosSetting
+          if: $get(oGeneralAgree).value
+          children:
+            - $formkit: switch
+              name: oGeneraPhotos
+              id: oGeneraPhotos
+              key: oGeneraPhotos
+              label: 启用
+              value: false
+            - $formkit: text
+              name: photosTitle
+              id: photosTitle
+              key: photosTitle
+              label: 标题
+              value: ""
+              if: $get(oGeneraPhotos).value
+            - $formkit: text
+              name: photosDesc
+              id: photosDesc
+              key: photosDesc
+              label: 描述
+              value: ""
+              if: $get(oGeneraPhotos).value
