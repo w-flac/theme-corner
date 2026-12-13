@@ -18,6 +18,7 @@ import "./lib/heroSwiper";
 import "./lib/postLoadMore";
 import "./lib/linksPage";
 import "./lib/momentComment";
+import "./lib/photosPage";
 
 declare global {
   interface Window {

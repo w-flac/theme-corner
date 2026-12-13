@@ -1,0 +1,206 @@
+<!doctype html>
+<html
+  th:replace="~{modules/layout :: html(title = |图库 - ${site.title}|, header = 'default', footer = 'default', head = null, content = ~{::content})}"
+  xmlns:th="https://www.thymeleaf.org"
+>
+  <th:block th:fragment="content">
+    <section class="mx-auto max-w-5xl space-y-6 pt-28 pb-16 md:space-y-8">
+      <div class="flex items-center gap-1">
+        <svg class="icon size-7 shrink-0 sm:size-8" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+          <path
+            d="M885.333333 96c23.786667 0 39.253333 25.034667 28.618667 46.314667a7024.8 7024.8 0 0 0-56.917333 116.234666A424.853333 424.853333 0 0 1 938.666667 509.589333c0 235.637333-191.029333 426.666667-426.666667 426.666667s-426.666667-191.029333-426.666667-426.666667c0-235.648 191.029333-426.666667 426.666667-426.666666a424.938667 424.938667 0 0 1 196.544 47.872C762.453333 107.573333 821.482667 96 885.333333 96z m-164.234666 99.381333a32 32 0 0 1-29.696-1.066666A360.821333 360.821333 0 0 0 512 146.933333c-200.298667 0-362.666667 162.368-362.666667 362.666667 0 200.288 162.368 362.666667 362.666667 362.666667s362.666667-162.378667 362.666667-362.666667a360.96 360.96 0 0 0-79.850667-227.061333 32 32 0 0 1-4-33.706667 5870.922667 5870.922667 0 0 1 41.322667-85.589333c-39.786667 4.970667-76.768 15.701333-111.04 32.149333zM330.666667 362.666667a42.666667 42.666667 0 0 1 42.666666 42.666666v64a42.666667 42.666667 0 1 1-85.333333 0v-64a42.666667 42.666667 0 0 1 42.666667-42.666666z m170.666666 0a42.666667 42.666667 0 0 1 42.666667 42.666666v64a42.666667 42.666667 0 1 1-85.333333 0v-64a42.666667 42.666667 0 0 1 42.666666-42.666666z"
+          ></path>
+        </svg>
+        <h2 class="shrink-0 text-xl font-medium text-gray-800 sm:text-2xl dark:text-white/90">图库</h2>
+        <span class="mx-2 h-5 w-px bg-gray-400 md:h-6 dark:bg-white/50"></span>
+        <p class="text-xs text-gray-500 md:text-sm dark:text-white/60">定格光影与日常片段</p>
+      </div>
+
+      <nav
+        th:if="${groups != null and not #lists.isEmpty(groups)}"
+        th:with="totalPhotoCount=${#aggregates.sum(groups.![status?.photoCount ?: 0])}"
+        class="flex flex-wrap items-center gap-2 text-sm"
+      >
+        <a
+          th:href="@{${photoUrl.list()}}"
+          th:class="${#strings.isEmpty(group)}
+            ? 'flex items-center gap-2 rounded-xl bg-gray-100/80 px-3.5 py-1.5 font-medium text-gray-900 dark:bg-white/10 dark:text-white'
+            : 'flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-gray-500 transition-colors hover:bg-gray-100/60 hover:text-gray-900 dark:text-white/60 dark:hover:bg-white/5 dark:hover:text-white'"
+        >
+          <span>全部</span>
+          <span class="font-mono text-xs opacity-60" th:text="${totalPhotoCount}">0</span>
+        </a>
+
+        <a
+          th:each="item : ${groups}"
+          th:href="@{${photoUrl.list(item.metadata.name)}}"
+          th:class="${group == item.metadata.name}
+            ? 'flex items-center gap-2 rounded-xl bg-gray-100/80 px-3.5 py-1.5 font-medium text-gray-900 dark:bg-white/10 dark:text-white'
+            : 'flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-gray-500 transition-colors hover:bg-gray-100/60 hover:text-gray-900 dark:text-white/60 dark:hover:bg-white/5 dark:hover:text-white'"
+        >
+          <span th:text="${item.spec.displayName}"></span>
+          <span class="font-mono text-xs opacity-60" th:text="${item.status?.photoCount ?: 0}">0</span>
+        </a>
+      </nav>
+
+      <div
+        th:if="${photos == null or #lists.isEmpty(photos.items)}"
+        class="rounded-2xl border border-gray-200/60 bg-white/60 p-10 text-center text-sm text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-white/60"
+      >
+        暂无影像
+      </div>
+
+      <ul
+        id="photo-justified-grid"
+        th:if="${photos != null and not #lists.isEmpty(photos.items)}"
+        class="flex flex-wrap gap-3"
+      >
+        <li
+          th:each="photo : ${photos.items}"
+          th:with="exif=${photo.exif}, displayDate=${exif?.dateTimeOriginal != null ? exif.dateTimeOriginal : photo.metadata.creationTimestamp}"
+          data-photo-item
+          th:data-ratio="${exif?.imageWidth != null and exif?.imageHeight != null and exif.imageHeight > 0 ? (exif.imageWidth * 1.0 / exif.imageHeight) : ''}"
+          class="h-48 shrink-0 grow-0 overflow-hidden rounded-2xl border border-gray-200/60 bg-gray-100/60 dark:border-white/10 dark:bg-white/5"
+        >
+          <button
+            type="button"
+            data-photo-trigger
+            th:data-photo-url="${not #strings.isEmpty(photo.spec.url) ? photo.spec.url : photo.spec.cover}"
+            th:data-photo-title="${photo.spec.displayName}"
+            th:data-photo-desc="${photo.spec.description}"
+            th:data-photo-date="${displayDate != null ? #temporals.format(displayDate, 'yyyy-MM-dd') : ''}"
+            th:data-photo-tags="${photo.spec.tags != null ? #strings.listJoin(photo.spec.tags, ',') : ''}"
+            th:data-photo-group="${photo.spec.groupName}"
+            th:data-exif-make="${exif?.make}"
+            th:data-exif-model="${exif?.model}"
+            th:data-exif-lens="${exif?.lensModel}"
+            th:data-exif-focal="${exif?.focalLength}"
+            th:data-exif-aperture="${exif?.fNumber}"
+            th:data-exif-shutter="${exif?.exposureTime}"
+            th:data-exif-iso="${exif?.iso}"
+            th:data-exif-width="${exif?.imageWidth}"
+            th:data-exif-height="${exif?.imageHeight}"
+            class="group relative block h-full w-full cursor-pointer text-left"
+          >
+            <img
+              th:src="${not #strings.isEmpty(photo.spec.cover) ? photo.spec.cover : photo.spec.url}"
+              th:alt="${photo.spec.displayName}"
+              loading="lazy"
+              class="block h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+
+            <div class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 via-black/25 to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+              <p class="truncate text-sm font-medium text-white" th:text="${photo.spec.displayName}"></p>
+              <p
+                th:if="${exif != null and (exif.focalLength != null or exif.fNumber != null or not #strings.isEmpty(exif.exposureTime))}"
+                class="mt-0.5 truncate font-mono text-xs text-white/75"
+                th:text="|${exif.focalLength != null ? exif.focalLength + 'mm' : ''}${exif.focalLength != null and (exif.fNumber != null or not #strings.isEmpty(exif.exposureTime)) ? ' · ' : ''}${exif.fNumber != null ? 'f/' + exif.fNumber : ''}${exif.fNumber != null and not #strings.isEmpty(exif.exposureTime) ? ' · ' : ''}${not #strings.isEmpty(exif.exposureTime) ? exif.exposureTime + 's' : ''}|"
+              ></p>
+            </div>
+            <span
+              th:each="g : ${groups}"
+              th:if="${g.metadata.name == photo.spec.groupName}"
+              data-photo-group-label
+              class="hidden"
+              th:text="${g.spec.displayName}"
+            ></span>
+          </button>
+        </li>
+      </ul>
+
+      <th:block th:if="${photos != null}" th:replace="~{modules/section/otherPost :: postPage(pages = ${photos})}"></th:block>
+    </section>
+
+    <div
+      id="photo-lightbox-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="photo-modal-title"
+      class="fixed inset-0 z-50 hidden items-center justify-center overscroll-contain bg-black/45 p-3 backdrop-blur-sm sm:p-5"
+    >
+      <div class="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-gray-200/70 bg-white/95 text-gray-900 shadow-2xl backdrop-blur-xl sm:rounded-3xl md:h-[76vh] md:max-h-[620px] dark:border-white/10 dark:bg-gray-900/95 dark:text-white">
+        <div class="flex shrink-0 items-center justify-between gap-3 border-b border-dashed border-gray-200/80 px-4 py-3 sm:px-5 dark:border-white/10">
+          <div class="flex min-w-0 items-center gap-2.5">
+            <h3 id="photo-modal-title" class="min-w-0 truncate text-sm font-medium text-gray-900 sm:text-base dark:text-white"></h3>
+            <span id="photo-modal-counter" class="shrink-0 font-mono text-xs text-gray-400 dark:text-white/40"></span>
+          </div>
+
+          <div class="flex shrink-0 items-center gap-2">
+            <button
+              id="photo-modal-info-toggle"
+              type="button"
+              aria-label="照片信息"
+              aria-expanded="false"
+              class="flex size-8 cursor-pointer items-center justify-center rounded-full border border-gray-200/70 bg-gray-100/70 text-gray-600 transition-colors hover:bg-gray-200/70 hover:text-gray-900 dark:border-white/10 dark:bg-white/10 dark:text-white/80 dark:hover:bg-white/20 dark:hover:text-white"
+            >
+              <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"
+                />
+              </svg>
+            </button>
+            <button
+              id="photo-modal-close"
+              type="button"
+              aria-label="关闭"
+              class="flex size-8 cursor-pointer items-center justify-center rounded-full border border-gray-200/70 bg-gray-100/70 text-gray-600 transition-colors hover:bg-gray-200/70 hover:text-gray-900 dark:border-white/10 dark:bg-white/10 dark:text-white/80 dark:hover:bg-white/20 dark:hover:text-white"
+            >
+              <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18 18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-3.5 sm:p-4 md:flex-row md:gap-4 md:overflow-hidden">
+          <div
+            id="photo-modal-stage"
+            class="relative flex min-h-[220px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gray-100/70 sm:rounded-2xl md:h-full md:min-h-0 md:flex-1 dark:bg-black/30"
+          >
+            <a
+              id="photo-modal-origin"
+              href="#"
+              target="_blank"
+              rel="noreferrer"
+              class="flex h-full w-full min-h-0 min-w-0 cursor-zoom-in items-center justify-center"
+            >
+              <img id="photo-modal-img" src="" alt="" class="max-h-[46vh] max-w-full object-contain md:max-h-full" />
+            </a>
+
+            <button
+              id="photo-modal-prev"
+              type="button"
+              aria-label="上一张"
+              class="absolute top-1/2 left-3 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-gray-200/70 bg-white/85 text-gray-700 backdrop-blur-md transition-colors hover:text-gray-900 dark:border-white/15 dark:bg-black/50 dark:text-white dark:hover:bg-black/75"
+            >
+              <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15.75 19.5 8.25 12l7.5-7.5" />
+              </svg>
+            </button>
+            <button
+              id="photo-modal-next"
+              type="button"
+              aria-label="下一张"
+              class="absolute top-1/2 right-3 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-gray-200/70 bg-white/85 text-gray-700 backdrop-blur-md transition-colors hover:text-gray-900 dark:border-white/15 dark:bg-black/50 dark:text-white dark:hover:bg-black/75"
+            >
+              <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+              </svg>
+            </button>
+          </div>
+
+          <aside
+            id="photo-modal-drawer"
+            class="hidden w-full shrink-0 flex-col gap-2.5 md:h-full md:w-80 md:overflow-y-auto"
+          >
+            <div id="photo-modal-bento" class="grid flex-1 grid-cols-2 gap-2.5 text-xs"></div>
+            <div id="photo-modal-meta-grid" class="mt-auto grid grid-cols-2 gap-2.5 text-xs"></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </th:block>
+</html>
