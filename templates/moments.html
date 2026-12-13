@@ -1,0 +1,201 @@
+<!doctype html>
+<html
+  th:replace="~{modules/layout :: html(title = |瞬间 - ${site.title}|, header = 'default', footer = 'default', head = null, content = ~{::content})}"
+  xmlns:th="https://www.thymeleaf.org"
+>
+  <th:block th:fragment="content">
+    <section class="mx-auto max-w-5xl space-y-6 pt-28 pb-16 md:space-y-8">
+      <div class="flex items-center gap-1">
+        <svg class="icon size-7 shrink-0 sm:size-8" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+          <path
+            d="M885.333333 96c23.786667 0 39.253333 25.034667 28.618667 46.314667a7024.8 7024.8 0 0 0-56.917333 116.234666A424.853333 424.853333 0 0 1 938.666667 509.589333c0 235.637333-191.029333 426.666667-426.666667 426.666667s-426.666667-191.029333-426.666667-426.666667c0-235.648 191.029333-426.666667 426.666667-426.666666a424.938667 424.938667 0 0 1 196.544 47.872C762.453333 107.573333 821.482667 96 885.333333 96z m-164.234666 99.381333a32 32 0 0 1-29.696-1.066666A360.821333 360.821333 0 0 0 512 146.933333c-200.298667 0-362.666667 162.368-362.666667 362.666667 0 200.288 162.368 362.666667 362.666667 362.666667s362.666667-162.378667 362.666667-362.666667a360.96 360.96 0 0 0-79.850667-227.061333 32 32 0 0 1-4-33.706667 5870.922667 5870.922667 0 0 1 41.322667-85.589333c-39.786667 4.970667-76.768 15.701333-111.04 32.149333zM330.666667 362.666667a42.666667 42.666667 0 0 1 42.666666 42.666666v64a42.666667 42.666667 0 1 1-85.333333 0v-64a42.666667 42.666667 0 0 1 42.666667-42.666666z m170.666666 0a42.666667 42.666667 0 0 1 42.666667 42.666666v64a42.666667 42.666667 0 1 1-85.333333 0v-64a42.666667 42.666667 0 0 1 42.666666-42.666666z"
+          ></path>
+        </svg>
+        <h2 class="shrink-0 text-xl font-medium text-gray-800 sm:text-2xl dark:text-white/90">瞬间</h2>
+        <span class="mx-2 h-5 w-px bg-gray-400 md:h-6 dark:bg-white/50"></span>
+        <p class="text-xs text-gray-500 md:text-sm dark:text-white/60">记录生活中的微光与片段</p>
+      </div>
+
+      <div class="md:flex md:items-start md:gap-6">
+        <aside class="hidden w-full shrink-0 md:sticky md:top-28 md:block md:w-72">
+          <div class="rounded-2xl border border-gray-200/60 bg-white/60 p-4 sm:p-5 md:p-6 dark:border-white/10 dark:bg-white/5">
+            <div class="flex flex-col items-center text-center">
+              <img
+                th:src="${not #strings.isEmpty(site.logo) ? site.logo : #theme.assets('/images/blog.avif')}"
+                th:alt="${site.title}"
+                class="size-20 shrink-0 rounded-full border border-gray-200/60 object-cover dark:border-white/10"
+              />
+              <div class="mt-3 w-full min-w-0">
+                <p class="truncate text-base font-medium text-gray-900 dark:text-white" th:text="${site.title}"></p>
+                <p
+                  class="mt-1 line-clamp-2 text-sm leading-relaxed text-gray-500 dark:text-white/60"
+                  th:text="${#strings.isEmpty(site.subtitle) ? '一隅随记' : site.subtitle}"
+                ></p>
+              </div>
+            </div>
+
+            <div class="mt-4 grid grid-cols-2 divide-x divide-gray-200/60 border-t border-dashed border-gray-200/80 pt-3 text-center dark:divide-white/10 dark:border-white/10">
+              <div>
+                <p class="font-mono text-base font-medium text-gray-900 dark:text-white" th:text="${moments?.total ?: 0}">0</p>
+                <p class="text-xs text-gray-500 dark:text-white/50">瞬间</p>
+              </div>
+              <div>
+                <p class="font-mono text-base font-medium text-gray-900 dark:text-white" th:text="${tags != null ? #lists.size(tags) : 0}">0</p>
+                <p class="text-xs text-gray-500 dark:text-white/50">标签</p>
+              </div>
+            </div>
+
+            <nav class="mt-4 flex flex-col gap-1 border-t border-dashed border-gray-200/80 pt-4 text-sm dark:border-white/10">
+              <a
+                th:href="@{/moments}"
+                th:class="${#lists.isEmpty(param.tag)}
+                  ? 'flex items-center justify-between gap-2 rounded-xl bg-gray-100/80 px-3 py-2 font-medium text-gray-900 dark:bg-white/10 dark:text-white'
+                  : 'flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-gray-500 transition-colors hover:bg-gray-100/60 hover:text-gray-900 dark:text-white/60 dark:hover:bg-white/5 dark:hover:text-white'"
+              >
+                <span>全部瞬间</span>
+                <span class="font-mono text-xs opacity-60" th:text="${moments?.total ?: 0}">0</span>
+              </a>
+
+              <a
+                th:each="tag : ${tags}"
+                th:href="@{/moments(tag=${tag.name})}"
+                th:class="${not #lists.isEmpty(param.tag) and #lists.contains(param.tag, tag.name)}
+                  ? 'flex items-center justify-between gap-2 rounded-xl bg-gray-100/80 px-3 py-2 font-medium text-gray-900 dark:bg-white/10 dark:text-white'
+                  : 'flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-gray-500 transition-colors hover:bg-gray-100/60 hover:text-gray-900 dark:text-white/60 dark:hover:bg-white/5 dark:hover:text-white'"
+              >
+                <span class="truncate" th:text="|# ${tag.name}|"></span>
+                <span class="font-mono text-xs opacity-60" th:text="${tag.momentCount ?: 0}">0</span>
+              </a>
+            </nav>
+          </div>
+        </aside>
+
+        <div class="min-w-0 flex-1 space-y-5">
+          <div
+            th:if="${moments == null or #lists.isEmpty(moments.items)}"
+            class="rounded-2xl border border-gray-200/60 bg-white/60 p-10 text-center text-sm text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-white/60"
+          >
+            暂无瞬间
+          </div>
+
+          <ul th:if="${moments != null and not #lists.isEmpty(moments.items)}" class="space-y-4 sm:space-y-5">
+            <li
+              th:each="moment : ${moments.items}"
+              th:with="content=${moment.spec.content}, photos=${content.medium != null ? content.medium.?[type.name == 'PHOTO'] : null}"
+              class="rounded-2xl border border-gray-200/60 bg-white/60 p-4 sm:p-5 md:p-6 dark:border-white/10 dark:bg-white/5"
+            >
+              <div class="flex gap-3 sm:gap-3.5">
+                <img
+                  th:src="${not #strings.isEmpty(moment.owner?.avatar) ? moment.owner.avatar : #theme.assets('/images/blog.avif')}"
+                  th:alt="${moment.owner?.displayName ?: site.title}"
+                  loading="lazy"
+                  class="size-8 shrink-0 rounded-full border border-gray-200/60 object-cover sm:size-10 dark:border-white/10"
+                />
+
+                <div class="min-w-0 flex-1">
+                  <div
+                    th:if="${not #strings.isEmpty(content.html)}"
+                    th:utext="${content.html}"
+                    class="prose prose-base max-w-none text-gray-800 dark:text-white/90 [&_iframe]:aspect-video [&_iframe]:h-auto [&_iframe]:w-full [&_iframe]:rounded-xl [&_p]:my-1.5 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&_p]:bg-transparent! [&_span]:bg-transparent! [&_video]:aspect-video [&_video]:h-auto [&_video]:w-full [&_video]:rounded-xl"
+                  ></div>
+
+                  <div
+                    th:if="${photos != null and not #lists.isEmpty(photos)}"
+                    th:classappend="|${#lists.size(photos) == 1 ? 'grid-cols-1 max-w-md' : (#lists.size(photos) == 2 or #lists.size(photos) == 4 ? 'grid-cols-2 max-w-lg' : 'grid-cols-3 max-w-lg')} ${not #strings.isEmpty(content.html) ? 'mt-3' : ''}|"
+                    class="grid gap-1.5"
+                  >
+                    <img
+                      th:each="photo : ${photos}"
+                      th:src="${photo.url}"
+                      alt="瞬间图片"
+                      loading="lazy"
+                      th:class="${#lists.size(photos) == 1} ? 'aspect-video w-full rounded-xl object-cover' : 'aspect-square w-full rounded-xl object-cover'"
+                    />
+                  </div>
+
+                  <th:block th:if="${not #lists.isEmpty(content.medium)}" th:each="medium : ${content.medium}">
+                    <video
+                      th:if="${medium.type.name == 'VIDEO'}"
+                      th:src="${medium.url}"
+                      controls
+                      preload="metadata"
+                      class="mt-3 aspect-video w-full rounded-xl bg-black/5 object-cover first:mt-0 dark:bg-black/30"
+                    ></video>
+                    <audio
+                      th:if="${medium.type.name == 'AUDIO'}"
+                      th:src="${medium.url}"
+                      controls
+                      class="mt-3 w-full first:mt-0"
+                    ></audio>
+                  </th:block>
+
+                  <div class="mt-3 flex flex-wrap items-center gap-x-3.5 gap-y-2 text-xs text-gray-500 sm:gap-4 dark:text-white/50">
+                    <button
+                      type="button"
+                      class="upvote-btn inline-flex cursor-pointer items-center gap-1 transition-colors hover:text-gray-800 dark:hover:text-white"
+                      th:data-moment-name="${moment.metadata.name}"
+                    >
+                      <svg class="size-4" fill="currentColor" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                          d="M667.786667 117.333333C832.864 117.333333 938.666667 249.706667 938.666667 427.861333c0 138.250667-125.098667 290.506667-371.573334 461.589334a96.768 96.768 0 0 1-110.186666 0C210.432 718.368 85.333333 566.112 85.333333 427.861333 85.333333 249.706667 191.136 117.333333 356.213333 117.333333c59.616 0 100.053333 20.832 155.786667 68.096C567.744 138.176 608.170667 117.333333 667.786667 117.333333z m0 63.146667c-41.44 0-70.261333 15.189333-116.96 55.04-2.165333 1.845333-14.4 12.373333-17.941334 15.381333a32.32 32.32 0 0 1-41.770666 0c-3.541333-3.018667-15.776-13.536-17.941334-15.381333-46.698667-39.850667-75.52-55.04-116.96-55.04C230.186667 180.48 149.333333 281.258667 149.333333 426.698667 149.333333 537.6 262.858667 675.242667 493.632 834.826667a32.352 32.352 0 0 0 36.736 0C761.141333 675.253333 874.666667 537.6 874.666667 426.698667c0-145.44-80.853333-246.218667-206.88-246.218667z"
+                        ></path>
+                      </svg>
+                      <span th:data-upvote-moment-name="${moment.metadata.name}" th:text="${moment.stats?.upvote ?: 0}">0</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      th:if="${haloCommentEnabled ?: false}"
+                      th:data-moment-comment-toggle="${moment.metadata.name}"
+                      class="inline-flex cursor-pointer items-center gap-1 transition-colors hover:text-gray-800 dark:hover:text-white"
+                    >
+                      <svg class="size-4" fill="currentColor" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                          d="M157.568 751.296c-11.008-18.688-18.218667-31.221333-21.802667-37.909333A424.885333 424.885333 0 0 1 85.333333 512C85.333333 276.362667 276.362667 85.333333 512 85.333333s426.666667 191.029333 426.666667 426.666667-191.029333 426.666667-426.666667 426.666667a424.778667 424.778667 0 0 1-219.125333-60.501334 2786.56 2786.56 0 0 0-20.053334-11.765333l-104.405333 28.48c-23.893333 6.506667-45.802667-15.413333-39.285333-39.296l28.437333-104.288z m65.301333 3.786667l-17.258666 63.306666 63.306666-17.258666a32 32 0 0 1 24.522667 3.210666 4515.84 4515.84 0 0 1 32.352 18.944A360.789333 360.789333 0 0 0 512 874.666667c200.298667 0 362.666667-162.368 362.666667-362.666667S712.298667 149.333333 512 149.333333 149.333333 311.701333 149.333333 512c0 60.586667 14.848 118.954667 42.826667 171.136 3.712 6.912 12.928 22.826667 27.370667 47.232a32 32 0 0 1 3.338666 24.714667z m145.994667-70.773334a32 32 0 1 1 40.917333-49.205333A159.189333 159.189333 0 0 0 512 672c37.888 0 73.674667-13.173333 102.186667-36.885333a32 32 0 0 1 40.917333 49.216A223.178667 223.178667 0 0 1 512 736a223.178667 223.178667 0 0 1-143.136-51.690667z"
+                        ></path>
+                      </svg>
+                      <span th:data-moment-comment-count="${moment.metadata.name}" th:text="${moment.stats?.approvedComment ?: 0}">0</span>
+                    </button>
+
+                    <span class="inline-flex items-center gap-1.5 font-mono text-gray-400 dark:text-white/40">
+                      <svg class="size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="1.75"
+                          d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"
+                        />
+                      </svg>
+                      <time th:text="${#temporals.format(moment.spec.releaseTime, 'yyyy-MM-dd')}"></time>
+                    </span>
+
+                    <div class="flex flex-wrap gap-2" th:if="${not #lists.isEmpty(moment.spec.tags)}">
+                      <a
+                        th:each="tag : ${moment.spec.tags}"
+                        th:href="@{/moments(tag=${tag})}"
+                        th:text="|# ${tag}|"
+                        class="rounded-full border border-dashed border-gray-200/70 px-2.5 py-0.5 text-gray-500 transition-colors hover:text-gray-900 dark:border-white/10 dark:text-white/50 dark:hover:text-white"
+                      ></a>
+                    </div>
+                  </div>
+
+                  <div
+                    th:if="${haloCommentEnabled ?: false}"
+                    th:data-moment-comment-panel="${moment.metadata.name}"
+                    class="mt-3.5 hidden border-t border-dashed border-gray-200/80 pt-4 dark:border-white/10"
+                  ></div>
+                </div>
+              </div>
+            </li>
+          </ul>
+
+          <th:block th:if="${moments != null}" th:replace="~{modules/section/otherPost :: postPage(pages = ${moments})}"></th:block>
+        </div>
+      </div>
+
+      <template id="moment-comment-seed" th:if="${(haloCommentEnabled ?: false) and moments != null and not #lists.isEmpty(moments.items)}">
+        <halo:comment group="moment.halo.run" kind="Moment" th:attr="name=${moments.items[0].metadata.name}" />
+      </template>
+    </section>
+  </th:block>
+</html>

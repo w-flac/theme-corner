@@ -17,6 +17,7 @@ import "./lib/upvote";
 import "./lib/heroSwiper";
 import "./lib/postLoadMore";
 import "./lib/linksPage";
+import "./lib/momentComment";
 
 declare global {
   interface Window {
